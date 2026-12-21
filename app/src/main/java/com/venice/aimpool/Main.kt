@@ -236,7 +236,12 @@ class OverlayView(c: Context) : View(c) {
 }
 
 // ---------- CAPTURE ----------
-class Capture(p: MediaProjection, w: Int, h: Int, val onFrame: (Bitmap) -> Unit) {
+class Capture(
+    private val p: MediaProjection,
+    private val w: Int,
+    private val h: Int,
+    val onFrame: (Bitmap) -> Unit
+) {
     private val reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
     private var vd: android.hardware.display.VirtualDisplay? = null
     private val hd = Handler(Looper.getMainLooper())
@@ -264,7 +269,10 @@ class Capture(p: MediaProjection, w: Int, h: Int, val onFrame: (Bitmap) -> Unit)
         }, hd)
     }
 
-    fun stop() { vd?.release(); reader.close() }
+    fun stop() {
+        vd?.release()
+        reader.close()
+    }
 }
 
 // ---------- OVERLAY SERVICE ----------
