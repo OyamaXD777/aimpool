@@ -146,12 +146,13 @@ object Detector {
         for (i in 0 until cir.cols()) {
             val d = cir.get(0, i) ?: continue
             val x = d[0].toFloat(); val y = d[1].toFloat()
-            if (!roi.contains(x.toDouble(), y.toDouble())) continue
+            if (!roi.contains(org.opencv.core.Point(x.toDouble(), y.toDouble()))) continue
             val sub = Mat(hsv, Rect((x - r).toInt(), (y - r).toInt(),
                 (r * 2).toInt(), (r * 2).toInt()))
             val mean = Core.mean(sub)
             val s = mean.`val`[1]; val v = mean.`val`[2]
-            if (s < 55 && v > 170 && y > roi.exactCenterY()) {
+            val roiCenterY = (roi.tl().y + roi.br().y) / 2.0
+            if (s < 55 && v > 170 && y > roiCenterY) {
                 val sc = v - s
                 if (sc > bestCue) { bestCue = sc; cue = PointF(x, y) }
             } else balls.add(Ball(PointF(x, y), false))
