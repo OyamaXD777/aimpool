@@ -241,18 +241,25 @@ class Capture(p: MediaProjection, w: Int, h: Int, val onFrame: (Bitmap) -> Unit)
     private val hd = Handler(Looper.getMainLooper())
 
     fun start() {
-        vd = p.createVirtualDisplay("cap", w, h, 320,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.surface, null, hd)
+        val cw = w
+        val ch = h
+        vd = p.createVirtualDisplay(
+            "cap", cw, ch, 320,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.surface, null, hd
+        )
         reader.setOnImageAvailableListener({ r ->
             val img = r.acquireLatestImage() ?: return@setOnImageAvailableListener
             try {
                 val pl = img.planes[0]
                 val rw = pl.rowStride / pl.pixelStride
-                val b = Bitmap.createBitmap(rw, h, Bitmap.Config.ARGB_8888)
+                val b = Bitmap.createBitmap(rw, ch, Bitmap.Config.ARGB_8888)
                 b.copyPixelsFromBuffer(pl.buffer)
-                onFrame(Bitmap.createBitmap(b, 0, 0, w, h))
+                onFrame(Bitmap.createBitmap(b, 0, 0, cw, ch))
                 b.recycle()
-            } catch (_: Exception) {} finally { img.close() }
+            } catch (_: Exception) {
+            } finally {
+                img.close()
+            }
         }, hd)
     }
 
